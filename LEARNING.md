@@ -61,7 +61,7 @@ Handling operations that can fail with the `Result` enum:
 let guess: u32 = match guess.trim().parse() {
   Ok(num) => num,
   Err(_) => continue, // skip invalid input
-}
+};
 ```
 
 ## 3 - Variables
@@ -115,6 +115,7 @@ And there are compound data types:
 - `isize` and `usize` depend on the architecture of your computer (32-bit or 64-bit).
 - `i16::MIN` - get the minimum value of `i16`
 - `u32::MAX` - get the maximum value of `u32`
+- if you don't specify a type, Rust defaults to `i32`
 
 ```rust
 let mut n: u8 = 255;
@@ -129,6 +130,8 @@ println!("{}", n); // panics in debug mode, overflows in release mode (9)
 | 32-bit | `f32` |
 | 64-bit | `f64` |
 
+- if you don't specify a type, Rust defaults to `f64`
+
 ## 8 - Boolean and char
 
 - `let is_rust_fun: bool = true;` - boolean (true, false)
@@ -136,7 +139,7 @@ println!("{}", n); // panics in debug mode, overflows in release mode (9)
 
 ## 9 - Tuple
 
-A fixed-length group values with a variety of types into one compound type. Data can either be destructured, or accessed by index.
+A fixed-length group of values with a variety of types into one compound type. Data can either be destructured, or accessed by index.
 
 ```rust
 
@@ -151,15 +154,18 @@ An empty tuple `()` is also called "unit".
 
 ## 10 - Array
 
-A fixed-size sequence of N element of the same type. Arrays are allocated on the stack.
+A fixed-size sequence of N elements of the same type. Arrays are allocated on the stack.
 
 ```rust
-let days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]; // [&str, 7]
+let days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]; // [&str; 7]
 
 let day_count = [0; 7]; // An array of 7 zeros
 
 let first = days[0];
 let last = days[6];
+
+let beyond_last = days[7]; // does not compile
+let day_user_input = days[user_input]; // can panic at runtime
 ```
 
 ## 11 & 12 - Functions
@@ -183,19 +189,31 @@ println!("x is {}, y is {}", x, y); // statement
 An expression evaluates to a value.
 
 ```rust
-5 + 2; // expression
-"Lukas".repeat(5); // expression
+5 + 2 // expression
+"Lukas".repeat(5) // expression
 { 5 } // expression
 ```
+
+Adding a `;` to the end of an expression makes it a statement, as the value is discarded.
+
+```rust
+5 + 2 // expression, value 7
+5 + 2; // statement, value is discarded
+```
+
+A block `{ ... }` evaluates to its last expression, as long as that line has no `;`. That's why a function returns its last line without `return`, and why `if` can be used as a value.
 
 ## 14 - Comments
 
 ```rust
 // This is a single-line comment
 /* This is a multi-line comment */
+/// This is a doc comment
 ```
 
 ## 15 & 16 & 17 - Control Flow
+
+The condition of an `if` check must be a `bool`. Rust has no concept of truthiness.
 
 ```rust
 let age = 21;
@@ -205,11 +223,11 @@ if age < 16 {
 } else if age < 18 {
     println!("You can start learning to drive.")
 } else {
-    println!("You are not allowed to drive.");
+    println!("You are allowed to drive.");
 }
 ```
 
-You can also assign a value based on a condition using the `if` expression.
+You can also assign a value based on a condition using the `if` expression. Note that all branches must return the same type.
 
 ```rust
 let num = 11;
