@@ -246,7 +246,7 @@ let result = if num % 2 == 0 { "even" } else { "odd" };
 let mut counter = 0;
 loop {
     counter += 1;
-    
+
     if counter == 5 {
         break; // breaks out of the loop
     }
@@ -272,7 +272,7 @@ while n > 0 {
     if n % 2 == 1 {
         continue; // skip to the next iteration
     }
-    
+
     println!("n={}", n);
 }
 ```
@@ -312,3 +312,27 @@ let grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
     }
 }
 ```
+
+## 23 - Ownership
+
+Ways languages manage memory:
+
+- Garbage collection - the runtime looks for memory that is no longer used and frees it (e.g. Java, Go, JavaScript)
+- Manual - the developer allocates and frees memory (e.g. C, C++)
+- Ownership - Rust's approach: the compiler checks a set of rules. If a rule is broken, the program doesn't compile. There's no runtime cost.
+
+The stack and heap are both parts of memory available to your code:
+
+|              | Stack                                   | Heap                                                                   |
+| ------------ | --------------------------------------- | ---------------------------------------------------------------------- |
+| Order        | Last in, first out                      | No order                                                               |
+| Size of data | Must be known and fixed at compile time | Can be unknown or change at runtime                                    |
+| Adding data  | Pushing onto the stack (fast)           | Allocating: the allocator finds free space, returns a pointer (slower) |
+| Reading data | Fast                                    | Slower, you have to follow a pointer                                   |
+
+A pointer has a known, fixed size, so it can be stored on  the stack while the data it points to lives on the heap.
+
+Ownership takes care of:
+- tracking which code is using which data on the heap
+- minimizing duplicate data on the heap
+- cleaning up unused data on the heap
