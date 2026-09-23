@@ -216,3 +216,8 @@ let num = 11;
 
 let result = if num % 2 == 0 { "even" } else { "odd" };
 ```
+
+## 18 - Rust without internet
+
+- `rustup doc` - opens the Rust documentation locally in your browser.
+- `rustup component add x` - installs component x from the Rust toolchain.
