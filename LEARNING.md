@@ -155,3 +155,29 @@ let day_count = [0; 7]; // An array of 7 zeros
 let first = days[0];
 let last = days[6];
 ```
+
+## 11 & 12 - Functions
+
+```rust
+fn repeat(text: &str, times: usize) -> String {
+    return text.repeat(times); // Can also be `text.repeat(times)` without `return` and semicolon
+}
+```
+
+## 13 - Statements and Expressions
+
+A statement is an instruction that performs an action but does not return a value.
+
+```rust
+let x = 5; // statement
+let y = 10; // statement
+println!("x is {}, y is {}", x, y); // statement
+```
+
+An expression evaluates to a value.
+
+```rust
+5 + 2; // expression
+"Lukas".repeat(5); // expression
+{ 5 } // expression
+```
