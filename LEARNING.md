@@ -5,6 +5,8 @@
 - `cargo new` - create a new Rust project
 - `cargo run` - run the project
 - `cargo build` - build the project
+- `cargo check` - see if the code compiles
+- `cargo add x` - add a dependency `x` to the project
 
 ```rust
 println!(""); // print to the console
@@ -20,7 +22,7 @@ Generating random numbers:
 `mut` keyword:
 - `let mut a;` - a mutable variable
 - `fn add_to(mut x: u32) -> u32 {}` - a function that takes a mutable `u32`
-- `fn add_to(&mut x: u32) -> u32 {}` - a function that takes a mutable reference to a `u32`
+- `fn add_to(x: &mut u32) -> u32 {}` - a function that takes a mutable reference to a `u32`
 
 Comparing two values using `Ordering` enum:
 - `std::cmp::Ordering::Equal`
@@ -34,3 +36,25 @@ Reading from standard input:
 Control flow based on pattern matching:
 - `match` - every pattern must be handled exhaustively
 - `_` - the default pattern (wildcard)
+
+Handling operations that can fail with the `Result` enum:
+- `Ok(value)` - the operation succeeded, `value` is the result
+- `Err(error)` - the operation failed, `error` is the error
+- `.expect("message")` - returns the value inside `Ok`, or panics with `message`
+- `match` on a `Result` to handle the error instead of crashing
+
+```rust
+let guess: u32 = match guess.trim().parse() {
+  Ok(num) => num,
+  Err(_) => continue, // skip invalid input
+}
+```
+
+## 3 - Variables
+
+Variables are immutable by default, but can be made mutable with `mut`:
+- `let number = 10;` - immutable
+- `let mut change_me = 10;` - mutable
+
+A constant is a value that has to be assigned at compile time, must be explicitly typed, cannot be changed:
+- `const PI: f64 = 3.1415;`
