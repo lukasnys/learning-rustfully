@@ -70,3 +70,15 @@ let spaces = spaces.len();
 
 - With `mut`, you can change the **value** of a variable but not its **type**.
 - With shadowing, you can even change the **type**.
+
+
+## 5 - Data Types
+There are scalar data types:
+- `let number: i32 = 42;` - integer (i8, u8, i16, u16, i32, u32, i64, u64, i128, u128)
+- `let pi: f64 = 3.1415;` - floating point (f32, f64)
+- `let is_rust_fun: bool = true;` - boolean (bool)
+- `let z: char = 'ℤ';` - character (char)
+
+And there are compound data types:
+- `let point: (i32, i32) = (10, 20);` - tuple
+- `let people: [&str; 2] = ["Lukas", "Margot"];` - array
