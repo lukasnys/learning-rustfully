@@ -113,3 +113,45 @@ let mut n: u8 = 255;
 n += 10;
 println!("{}", n); // panics in debug mode, overflows in release mode (9)
 ```
+
+## 7 - Float
+
+| Length | Type  |
+| ------ | ----- |
+| 32-bit | `f32` |
+| 64-bit | `f64` |
+
+## 8 - Boolean and char
+
+- `let is_rust_fun: bool = true;` - boolean (true, false)
+- `let z: char = 'ℤ';` - character (use single quotes)
+
+## 9 - Tuple
+
+A fixed-length group values with a variety of types into one compound type. Data can either be destructured, or accessed by index.
+
+```rust
+
+let point = (1.5, 3, -2);
+let (x, y, z) = point; // access by destructuring
+let x = point.0; // access by index
+
+let data = (10, 3.5, false); // variety of types (i32, f64, bool)
+```
+
+An empty tuple `()` is also called "unit".
+
+You can use `{:?}` (debug representation) or `{:#?}` (pretty debug representation) to print the contents of a tuple, arrays, slices, and other data structures.
+
+## 10 - Array
+
+A fixed-size sequence of N element of the same type. Arrays are allocated on the stack.
+
+```rust
+let days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]; // [&str, 7]
+
+let day_count = [0; 7]; // An array of 7 zeros
+
+let first = days[0];
+let last = days[6];
+```
