@@ -1,5 +1,13 @@
 # [Learning RustFully](https://www.youtube.com/playlist?list=PLAscMa3kKhHjBYOTrT20kpYMNQX95KU6i)
 
+## General Tips/Pitfalls
+
+You can use `{:?}` (debug representation) or `{:#?}` (pretty debug representation) to print the contents of a tuple, arrays, slices, and other data structures.
+
+You can use `dbg!()` to print a debug statement.
+
+`String::len()` returns the length in bytes. Use `String::chars().count()` to get the number of characters.
+
 ## 0 - Hello World
 
 - `cargo new` - create a new Rust project
@@ -141,8 +149,6 @@ let data = (10, 3.5, false); // variety of types (i32, f64, bool)
 
 An empty tuple `()` is also called "unit".
 
-You can use `{:?}` (debug representation) or `{:#?}` (pretty debug representation) to print the contents of a tuple, arrays, slices, and other data structures.
-
 ## 10 - Array
 
 A fixed-size sequence of N element of the same type. Arrays are allocated on the stack.
@@ -183,7 +189,20 @@ An expression evaluates to a value.
 ```
 
 ## 14 - Comments
+
 ```rust
 // This is a single-line comment
 /* This is a multi-line comment */
+```
+
+## 15 - Control Flow
+
+```rust
+let age = 21;
+
+if age >= 18 {
+    println!("You are allowed to drive.");
+} else {
+    println!("You are not allowed to drive.");
+}
 ```
