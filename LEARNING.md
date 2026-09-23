@@ -181,3 +181,9 @@ An expression evaluates to a value.
 "Lukas".repeat(5); // expression
 { 5 } // expression
 ```
+
+## 14 - Comments
+```rust
+// This is a single-line comment
+/* This is a multi-line comment */
+```
