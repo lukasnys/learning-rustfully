@@ -239,3 +239,76 @@ let result = if num % 2 == 0 { "even" } else { "odd" };
 
 - `rustup doc` - opens the Rust documentation locally in your browser.
 - `rustup component add x` - installs component x from the Rust toolchain.
+
+## 19 - `loop`
+
+```rust
+let mut counter = 0;
+loop {
+    counter += 1;
+    
+    if counter == 5 {
+        break; // breaks out of the loop
+    }
+}
+```
+
+You can also return a value from a `loop`.
+
+```rust
+let result = loop {
+    break 42;
+};
+```
+
+## 20 - While loop
+
+```rust
+let mut n = 10;
+
+while n > 0 {
+    n -= 1;
+
+    if n % 2 == 1 {
+        continue; // skip to the next iteration
+    }
+    
+    println!("n={}", n);
+}
+```
+
+## 21 - For loop
+
+You can use a `for` loop to iterate over a collection (e.g. an array).
+
+```rust
+let numbers: [i32; 5] = [1, 2, 3, 4, 5];
+for number in numbers {
+    println!("{number} squared is {}", number.pow(2))
+}
+```
+
+You can also use a `for` loop to iterate over a range of values.
+
+```rust
+for number in 1..=5 {
+    println!("{number}");
+}
+```
+
+## 22 - Loop labels
+
+You can use loop labels to break out of a nested loop.
+
+```rust
+let mut counter = 0;
+
+'main: loop {
+    loop {
+        counter += 1;
+        if counter == 5 {
+            break 'main;
+        }
+    }
+}
+```
