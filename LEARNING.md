@@ -195,14 +195,24 @@ An expression evaluates to a value.
 /* This is a multi-line comment */
 ```
 
-## 15 - Control Flow
+## 15 & 16 & 17 - Control Flow
 
 ```rust
 let age = 21;
 
-if age >= 18 {
-    println!("You are allowed to drive.");
+if age < 16 {
+    println!("You are not allowed to drive.");
+} else if age < 18 {
+    println!("You can start learning to drive.")
 } else {
     println!("You are not allowed to drive.");
 }
+```
+
+You can also assign a value based on a condition using the `if` expression.
+
+```rust
+let num = 11;
+
+let result = if num % 2 == 0 { "even" } else { "odd" };
 ```
