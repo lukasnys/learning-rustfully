@@ -330,9 +330,56 @@ The stack and heap are both parts of memory available to your code:
 | Adding data  | Pushing onto the stack (fast)           | Allocating: the allocator finds free space, returns a pointer (slower) |
 | Reading data | Fast                                    | Slower, you have to follow a pointer                                   |
 
-A pointer has a known, fixed size, so it can be stored on  the stack while the data it points to lives on the heap.
+A pointer has a known, fixed size, so it can be stored on the stack while the data it points to lives on the heap.
 
 Ownership takes care of:
+
 - tracking which code is using which data on the heap
 - minimizing duplicate data on the heap
 - cleaning up unused data on the heap
+
+Some rules for ownership:
+
+1. Each value in Rust has an owner
+2. There can only be one owner at a time
+3. When the owner goes out of scope, the value is dropped
+
+A variable is valid from where it's declared until the end of its scope (the `{ }` block it's in).
+
+```rust
+fn main() {
+    {
+        let s = String::from("Hello, world!");
+        println!("{s}",);
+    } // s goes out of scope here: it's dropped and its heap memory is freed
+
+    // println!("{s}"); // compile error: s no longer exists
+}
+```
+
+## 24 - String and &str
+
+| Type     | Owns its data? | Stored                                 | Can grow? |
+| -------- | -------------- | -------------------------------------- | --------- |
+| `&str`   | No (borrowed)  | Points to data owned by something else | No        |
+| `String` | Yes (owned)    | Heap                                   | Yes       |
+
+`&str` is a string slice: a view into string data owned by something else (e.g. a string literal or a `String`). String literals are `&str`.
+
+```rust
+let mut s = "Hello, world!"; // `&str`
+s += "!!"; // compiler error: can't change the text
+s = "Something else"; // works: `mut` lets `s` point to different text
+```
+
+`String` is a heap-allocated string that owns its data and can be changed.
+
+```rust
+let mut s = String::from("Hello, world!"); // `String`
+s += "!!"; // works
+```
+
+Converting:
+
+- `String::from("hi")` or `"hi".to_string()` - `&str` to `String`
+- `&s` - `String` to `&str` (borrows the `String`)
