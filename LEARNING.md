@@ -284,7 +284,7 @@ You can use a `for` loop to iterate over a collection (e.g. an array).
 ```rust
 let numbers: [i32; 5] = [1, 2, 3, 4, 5];
 for number in numbers {
-    println!("{number} squared is {}", number.pow(2))
+    println!("{number} squared is {}", number.pow(2));
 }
 ```
 
@@ -301,13 +301,13 @@ for number in 1..=5 {
 You can use loop labels to break out of a nested loop.
 
 ```rust
-let mut counter = 0;
+let grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
 
-'main: loop {
-    loop {
-        counter += 1;
-        if counter == 5 {
-            break 'main;
+'rows: for row in grid {
+    for cell in row {
+        if cell == 5 {
+            println!("Found 5!");
+            break 'rows; // stops both loops
         }
     }
 }
