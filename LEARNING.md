@@ -58,3 +58,15 @@ Variables are immutable by default, but can be made mutable with `mut`:
 
 A constant is a value that has to be assigned at compile time, must be explicitly typed, cannot be changed:
 - `const PI: f64 = 3.1415;`
+
+## 4 - Variable Shadowing
+
+Shadowing means declaring a new variable with the same name as an existing one.
+
+```rust
+let spaces = "      ";
+let spaces = spaces.len();
+```
+
+- With `mut`, you can change the **value** of a variable but not its **type**.
+- With shadowing, you can even change the **type**.
