@@ -15,29 +15,35 @@ println!(""); // print to the console
 ## 2 - Guessing Game
 
 Generating random numbers:
+
 - `rand::random_range` for generating random numbers
 - `start..end` is a range expression (inclusive of `start`, exclusive of `end`)
 - `start..=end` is a range expression (inclusive of `start`, inclusive of `end`)
 
 `mut` keyword:
+
 - `let mut a;` - a mutable variable
 - `fn add_to(mut x: u32) -> u32 {}` - a function that takes a mutable `u32`
 - `fn add_to(x: &mut u32) -> u32 {}` - a function that takes a mutable reference to a `u32`
 
 Comparing two values using `Ordering` enum:
+
 - `std::cmp::Ordering::Equal`
 - `std::cmp::Ordering::Greater`
 - `std::cmp::Ordering::Less`
 
 Reading from standard input:
+
 - `std::io::stdin()` - returns a handle to the standard input
 - `std::io::stdin().read_line(&mut buffer)` - reads from std into `buffer`
 
 Control flow based on pattern matching:
+
 - `match` - every pattern must be handled exhaustively
 - `_` - the default pattern (wildcard)
 
 Handling operations that can fail with the `Result` enum:
+
 - `Ok(value)` - the operation succeeded, `value` is the result
 - `Err(error)` - the operation failed, `error` is the error
 - `.expect("message")` - returns the value inside `Ok`, or panics with `message`
@@ -53,10 +59,12 @@ let guess: u32 = match guess.trim().parse() {
 ## 3 - Variables
 
 Variables are immutable by default, but can be made mutable with `mut`:
+
 - `let number = 10;` - immutable
 - `let mut change_me = 10;` - mutable
 
 A constant is a value that has to be assigned at compile time, must be explicitly typed, cannot be changed:
+
 - `const PI: f64 = 3.1415;`
 
 ## 4 - Variable Shadowing
@@ -71,14 +79,37 @@ let spaces = spaces.len();
 - With `mut`, you can change the **value** of a variable but not its **type**.
 - With shadowing, you can even change the **type**.
 
-
 ## 5 - Data Types
+
 There are scalar data types:
+
 - `let number: i32 = 42;` - integer (i8, u8, i16, u16, i32, u32, i64, u64, i128, u128)
 - `let pi: f64 = 3.1415;` - floating point (f32, f64)
 - `let is_rust_fun: bool = true;` - boolean (bool)
 - `let z: char = 'ℤ';` - character (char)
 
 And there are compound data types:
+
 - `let point: (i32, i32) = (10, 20);` - tuple
 - `let people: [&str; 2] = ["Lukas", "Margot"];` - array
+
+## 6 - Integers
+
+| Length                 | Signed  | Unsigned |
+| ---------------------- | ------- | -------- |
+| 8-bit                  | `i8`    | `u8`     |
+| 16-bit                 | `i16`   | `u16`    |
+| 32-bit                 | `i32`   | `u32`    |
+| 64-bit                 | `i64`   | `u64`    |
+| 128-bit                | `i128`  | `u128`   |
+| Architecture-dependent | `isize` | `usize`  |
+
+- `isize` and `usize` depend on the architecture of your computer (32-bit or 64-bit).
+- `i16::MIN` - get the minimum value of `i16`
+- `u32::MAX` - get the maximum value of `u32`
+
+```rust
+let mut n: u8 = 255;
+n += 10;
+println!("{}", n); // panics in debug mode, overflows in release mode (9)
+```
