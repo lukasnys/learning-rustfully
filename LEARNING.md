@@ -7,6 +7,11 @@ You can use `{:?}` (debug representation) or `{:#?}` (pretty debug representatio
 You can use `dbg!()` to print a debug statement.
 
 `String::len()` returns the length in bytes. Use `String::chars().count()` to get the number of characters.
+This is because Strings are UTF-8. So a character can take 1-4 bytes. 
+That also means that you can't index into a string with a single index, because it's unclear whether you mean a byte or a character. Be explicit:
+- `s.chars().nth(1)` - the character at index 1
+- `s.as_bytes()[1]` - the byte at index 1
+- `&s[1..3]` - a slice by **byte** range; panics if it cuts a character in half
 
 ## 0 - Hello World
 
@@ -64,6 +69,9 @@ let guess: u32 = match guess.trim().parse() {
 };
 ```
 
+This compiles even though `continue` isn't a `u32`: `continue` never produces a value (the "never" type `!`), so it fits any `match` arm.
+The same goes for `break`, `return`, and `panic!()`.
+
 ## 3 - Variables
 
 Variables are immutable by default, but can be made mutable with `mut`:
@@ -86,6 +94,7 @@ let spaces = spaces.len();
 
 - With `mut`, you can change the **value** of a variable but not its **type**.
 - With shadowing, you can even change the **type**.
+- Shadowing creates a **new** variable. The old one is hidden, not changed.
 
 ## 5 - Data Types
 
@@ -122,6 +131,14 @@ let mut n: u8 = 255;
 n += 10;
 println!("{}", n); // panics in debug mode, overflows in release mode (9)
 ```
+
+`u8` has 256 values (0-255), so 255 + 10 = 265 % 256 = 9.
+Debug mode checks every operation to catch bugs early. Release mode skips the checks for speed. Wrapping is still defined behavior (unlike in C).
+
+When overflow is possible, choose the behavior explicitly:
+- `n.checked_add(10)` - returns `None` on overflow
+- `n.wrapping_add(10)` - always wraps (9)
+- `n.saturating_add(10)` - stops at the max (255)
 
 ## 7 - Float
 
@@ -167,6 +184,9 @@ let last = days[6];
 let beyond_last = days[7]; // does not compile
 let day_user_input = days[user_input]; // can panic at runtime
 ```
+
+`days[7]` is caught at compile time because both the index and the length (`[&str, 7]`) are known.
+Rust panics an out-of-bounds index at runtime instead of reading random memory like C does (undefined behavior, e.g. the Heartbleed bug).
 
 ## 11 & 12 - Functions
 
@@ -313,6 +333,9 @@ let grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
 }
 ```
 
+A label and a value can be combined: `break 'outer count * 10;`
+The `'` marks a name that isn't a variable or a type (labels, and later lifetimes like `'static`).
+
 ## 23 - Ownership
 
 Ways languages manage memory:
@@ -357,14 +380,17 @@ fn main() {
 }
 ```
 
+At the closing `}`, the stack part is popped automatically, and the compiler inserts a call to `drop` to free the heap part.
+
 ## 24 - String and &str
 
-| Type     | Owns its data? | Stored                                 | Can grow? |
-| -------- | -------------- | -------------------------------------- | --------- |
-| `&str`   | No (borrowed)  | Points to data owned by something else | No        |
-| `String` | Yes (owned)    | Heap                                   | Yes       |
+| Type     | Owns its data? | On the stack          | Text lives in                        | Can grow? |
+| -------- | -------------- | --------------------- | ------------------------------------ | --------- |
+| `&str`   | No (borrowed)  | ptr + len             | Wherever the owner keeps it          | No        |
+| `String` | Yes (owned)    | ptr + len + capacity  | Heap                                 | Yes       |
 
 `&str` is a string slice: a view into string data owned by something else (e.g. a string literal or a `String`). String literals are `&str`.
+String literals are baked into the executable and loaded into read-only memory (neither stack nor heap). They exist for the whole program, so their full type is `&'static str`.
 
 ```rust
 let mut s = "Hello, world!"; // `&str`
@@ -378,6 +404,8 @@ s = "Something else"; // works: `mut` lets `s` point to different text
 let mut s = String::from("Hello, world!"); // `String`
 s += "!!"; // works
 ```
+
+`capacity` is how much heap space is reserved. When `+=` needs more, Rust allocates a bigger chunk, copies the bytes over, and frees the old one.
 
 Converting:
 
