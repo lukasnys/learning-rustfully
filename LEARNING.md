@@ -7,8 +7,9 @@ You can use `{:?}` (debug representation) or `{:#?}` (pretty debug representatio
 You can use `dbg!()` to print a debug statement.
 
 `String::len()` returns the length in bytes. Use `String::chars().count()` to get the number of characters.
-This is because Strings are UTF-8. So a character can take 1-4 bytes. 
+This is because Strings are UTF-8. So a character can take 1-4 bytes.
 That also means that you can't index into a string with a single index, because it's unclear whether you mean a byte or a character. Be explicit:
+
 - `s.chars().nth(1)` - the character at index 1
 - `s.as_bytes()[1]` - the byte at index 1
 - `&s[1..3]` - a slice by **byte** range; panics if it cuts a character in half
@@ -136,6 +137,7 @@ println!("{}", n); // panics in debug mode, overflows in release mode (9)
 Debug mode checks every operation to catch bugs early. Release mode skips the checks for speed. Wrapping is still defined behavior (unlike in C).
 
 When overflow is possible, choose the behavior explicitly:
+
 - `n.checked_add(10)` - returns `None` on overflow
 - `n.wrapping_add(10)` - always wraps (9)
 - `n.saturating_add(10)` - stops at the max (255)
@@ -380,17 +382,14 @@ fn main() {
 }
 ```
 
-At the closing `}`, the stack part is popped automatically, and the compiler inserts a call to `drop` to free the heap part.
-
 ## 24 - String and &str
 
-| Type     | Owns its data? | On the stack          | Text lives in                        | Can grow? |
-| -------- | -------------- | --------------------- | ------------------------------------ | --------- |
-| `&str`   | No (borrowed)  | ptr + len             | Wherever the owner keeps it          | No        |
-| `String` | Yes (owned)    | ptr + len + capacity  | Heap                                 | Yes       |
+| Type     | Owns its data? | On the stack         | Text lives in               | Can grow? |
+| -------- | -------------- | -------------------- | --------------------------- | --------- |
+| `&str`   | No (borrowed)  | ptr + len            | Wherever the owner keeps it | No        |
+| `String` | Yes (owned)    | ptr + len + capacity | Heap                        | Yes       |
 
 `&str` is a string slice: a view into string data owned by something else (e.g. a string literal or a `String`). String literals are `&str`.
-String literals are baked into the executable and loaded into read-only memory (neither stack nor heap). They exist for the whole program, so their full type is `&'static str`.
 
 ```rust
 let mut s = "Hello, world!"; // `&str`
@@ -411,3 +410,102 @@ Converting:
 
 - `String::from("hi")` or `"hi".to_string()` - `&str` to `String`
 - `&s` - `String` to `&str` (borrows the `String`)
+
+## 25 - Moves
+
+Where data lives, and when it's freed:
+
+| Data                            | Lives in                      | Freed                                                         |
+| ------------------------------- | ----------------------------- | ------------------------------------------------------------- |
+| String literal (`"Bob"`)        | Executable (read-only memory) | Never, it exists for the whole program (`&'static str`)       |
+| `String` (ptr + len + capacity) | Stack                         | Popped automatically at the end of the scope                  |
+| `String` contents               | Heap                          | The compiler inserts a call to `drop` at the end of the scope |
+
+A `String` requests its heap memory from the allocator at runtime (`String::from("Bob")`), and gives it back when its owner goes out of scope.
+
+Assigning a `String` to another variable **moves ownership** of the data.
+The data itself doesn't move: it stays in the same place on the heap.
+
+```rust
+let original_text = String::from("Bob");
+let name = original_text; // ownership moves from `original_text` to `name`
+
+dbg!(original_text); // compile error: use of moved value
+dbg!(name); // works
+```
+
+- `name` gets a copy of the stack part (ptr + len + capacity). Both now point to the same heap data.
+- `original_text` is invalidated, so there's still only one owner. Otherwise both would free the same heap memory at the end of the scope (double free).
+
+## 26 - Clone and Copy
+
+`.clone()` makes a **deep copy**: it allocates new heap memory and copies the data into it.
+
+```rust
+let name = String::from("Bob");
+let name_copy = name.clone(); // new haep allocation wiht its own copy of "Bob"
+
+dbg!(name); // works: `name` still owns its data
+dbg!(name_copy); // works: `name_copy` owns a separate copy
+```
+
+- Both variables are valid, and each owns its own heap data.
+- Can be expensive, depending on how much data is copied. You call it explicitly, so the cost is visible in the code.
+
+Types whose data lives entirely on the stack (e.g. integers) are cheap to copy, so Rust copies them instead of moving them.
+These types implement the `Copy` trait:
+
+```rust
+let x = 5;
+let y = x; // `x` is copied, not moved
+
+dbg!(x, y); // works
+```
+
+Types that implement `Copy`:
+- all integer types (`i32`, `u32`, `i16`, ...)
+- all floating point types (`f32`, `f64`)
+- `bool`
+- `char`
+- tuples, if all their element types implement `Copy`: `(i32, bool)` does, `(i32, String)` doesn't
+
+## 27 - Ownership and functions
+
+Passing a value to a function works the same as assignment: ownership moves into the parameter, unless the type implements `Copy`.
+
+```rust
+fn display_number(n: i32) {
+    println!("The number is: {n}");
+}
+
+fn greet(name: String) {
+    println!("Hello, {name}!");
+}
+
+fn main() {
+    let n = 200;
+    display_number(n); // `n` is copied, because `i32` implements `Copy`
+    dbg!(n); // works
+    
+    let name = String::from("Lukas");
+    greet(name); // ownership moves into the parameter `name`
+    dbg!(name); // compiler error: use of moved value
+}
+```
+
+Returning a value moves ownership to the caller. To get ownership back, return the value, e.g. in a tuple together with the result:
+
+```rust
+fn total_characters(text: String) -> (String, usize) {
+    let length = text.chars().count();
+    (text, lengh) // ownership of `text` moves back to the caller
+}
+
+fn main() {
+    let name = String::from("Lukas");
+    let (name, length) = total_characters(name); // shadows `name` with the returned `String`
+    
+    dbg!(name); // works: the new `name` owns the `String`
+    dbg!(length); // 5
+}
+```
